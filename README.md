@@ -65,7 +65,7 @@ With a tenth of the pixel no pair reaches 90%. Ninety per cent detection takes a
 | field leaves, same leaf clip | 58.5% | 196 of 335 |
 | field, from above the canopy | 0.0% | 0 of 62 |
 
-A library built on glasshouse leaves loses four pumpkin leaves in ten once the plant grows outdoors, and recognises none of the 62 spectra taken from above. Those are called pepper (31), radish (17), sunflower (13) and sorghum (1). The sentence under "Problem", that the signature is a property of the leaf, needs this qualification: a spectrometer in the air sees a canopy, and on these data a leaf library did not carry to it. The canopy needs its own calibration.
+A library built on glasshouse leaves loses four pumpkin leaves in ten once the plant grows outdoors, and recognises none of the 62 spectra taken from above. Those are called pepper (31), radish (17), sunflower (13) and sorghum (1). The sentence under "Problem", that the signature is a property of the leaf, needs this qualification: a spectrometer in the air sees a canopy, and on these data a leaf library did not carry to it. The canopy needs its own calibration. *(Added 25 December 2026: the four in ten is an average over a season — the library loses nine in ten of the field leaves on the first two days of the record, seven in ten over the first fortnight and one in ten from day 19 on; one field plot's leaves added to it bring the other plots to 77%, four plots to 97%; and the canopy's calibration has to be a class of its own, not a wider pumpkin class — leaf calibration leaves the canopy at 0 of 62. See "The field pumpkin, day by day" below.)*
 
 **What this does not show.**
 
@@ -123,6 +123,85 @@ The forest removes 32 of the 168 errors, 26 of them poplar-called-pumpkin (41 �
 - The plant resampling resamples the scoring, not the training: the folds and the models are those of the 30 September run, so the intervals say how much the 1% column depends on which plants are held out, not how much a retrained model would move.
 - The honest threshold is honest about the glasshouse. The 1.0% it delivers on millet is on glasshouse leaves of unseen plants; what the same threshold delivers on field leaves is the subject of the pumpkin table above (58.5%), not of this one.
 - False alarms here are leaves of the other six species. A survey's non-targets are soil, shadow, water and every plant not in the library, and the false-alarm rate against those is not measured by anything on this page.
+
+## The field pumpkin, day by day, and what a calibration costs
+
+*Added 25 December 2026.* The 30 September table said the glasshouse library calls 58.5% of the field pumpkin leaves pumpkin and none of the 62 above-canopy spectra, and closed with "the canopy needs its own calibration". Three questions on the same 335 field leaves (12 plots, 10 measurement days, from two days before to 32 days into the field drought treatment) and the same 62 canopy spectra: is 58.5% a rate; what does a calibration taken in the field buy, and cost; and the same for the canopy. `analysis/new_venue_by_date.py` computes it (it imports the September script and starts by reproducing its 196 of 335 and 0 of 62 exactly), `results/new_venue_by_date.json` holds it, `tests/test_new_venue_by_date.py` pins this section to the file. "Calibration" throughout means field spectra added to the pumpkin class of the glasshouse library and the discriminant refitted; a scored spectrum always comes from a plot, or a day, the calibration did not see.
+
+**58.5% is an average over a season, not a rate.** Field leaves called pumpkin by the glasshouse model, by measurement day (growth stage is the data set's phenological code; NDVI and red-edge position are medians over the day's leaves):
+
+| day into treatment | growth stage | leaves | called pumpkin | | called instead | NDVI | red edge, nm |
+|---|---|---|---|---|---|---|---|
+| -2 | 26 | 36 | 4 | 11% | poplar 28, radish 2, sunflower 2 | 0.68 | 714 |
+| 4 | 32 | 35 | 2 | 6% | sunflower 16, radish 11, poplar 6 | 0.75 | 718 |
+| 10 | 38 | 35 | 18 | 51% | radish 9, poplar 6, pepper 1, sunflower 1 | 0.77 | 718 |
+| 11 | 39 | 34 | 12 | 35% | radish 13, poplar 7, sunflower 2 | 0.75 | 718 |
+| 14 | 42 | 36 | 15 | 42% | poplar 16, radish 5 | 0.77 | 714 |
+| 19 | 47 | 36 | 32 | 89% | poplar 3, radish 1 | 0.78 | 714 |
+| 21 | 49 | 36 | 35 | 97% | poplar 1 | 0.82 | 710 |
+| 25 | 53 | 33 | 29 | 88% | poplar 2, radish 2 | 0.82 | 710 |
+| 28 | 56 | 33 | 31 | 94% | poplar 2 | 0.83 | 710 |
+| 32 | 60 | 21 | 18 | 86% | poplar 3 | 0.79 | 706 |
+
+The first two days lose 65 of 71 leaves (the day −2 leaves are called poplar, 28 of 36; the day 4 leaves sunflower and radish), days 10 to 14 are near a coin, and from day 19 every day is above 85%. Over the first fortnight the library finds 51 of 176 leaves (29.0%); from day 19 on, 145 of 159 (91.2%). It is not a library that has never seen a young plant: its 467 glasshouse pumpkin spectra span growth stages 22 to 61 and the field leaves 26 to 60. What the field leaf looks like is in the last two columns. The glasshouse pumpkin leaf has a median NDVI of 0.88 and its red edge at 710 nm; the field leaves sit at 0.68 to 0.83 on every day, with the red edge at 714 to 718 nm through the first fortnight and at 706 to 710 nm from day 21, where the library's own pumpkin sits. The late field leaf has moved towards the glasshouse leaf at the red edge; the young one has not. Drought (53.1% droughted, 63.6% watered) and plot (from 33% to 83%, plots of 21 to 30 leaves) move the rate far less than the day does; resampling the 12 plots puts the 58.5% at [52.6%, 64.6%], an interval that says nothing about the 6% and 97% it averages over.
+
+**A calibration taken in the field: which day, and how many plots.** A survey would collect its calibration leaves on one day. Here the field leaves of one measurement day (all 12 plots) are added to the pumpkin class and the field leaves of every other day scored:
+
+| calibration day | leaves added | other days up to 14, called pumpkin | other days from 19 | all other days |
+|---|---|---|---|---|
+| -2 | 36 | 75% | 98% | 87% |
+| 4 | 35 | 82% | 95% | 89% |
+| 10 | 35 | 65% | 93% | 80% |
+| 11 | 34 | 71% | 94% | 83% |
+| 14 | 36 | 71% | 96% | 85% |
+| 19 | 36 | 60% | 95% | 74% |
+| 21 | 36 | 45% | 93% | 65% |
+| 25 | 33 | 43% | 94% | 65% |
+| 28 | 33 | 41% | 95% | 64% |
+| 32 | 21 | 34% | 94% | 60% |
+
+The direction matters. Leaves from day −2 added to the library bring 98% of the leaves from day 19 on and 75% of the other early leaves; leaves from day 32 bring 94% of the late leaves and 34% of the leaves of the first fortnight. Every calibration from the first fortnight carries forward to 93% or better; the carry back falls from 60% for day 19 to 34% for day 32, and from day 21 on no calibration carries back above 45%. The young field leaf teaches the library the old one, not the reverse — a calibration taken late in the season is worth little for an early survey. Then by number of plots: the field leaves of k plots drawn at random (all ten days of those plots) added, the leaves of the other plots scored, 100 draws of the plots per k; the last four columns are means over the draws:
+
+| plots in the calibration | held-out plots called pumpkin, mean (range over the draws) | day -2 | day 4 | day 14 | day 21 |
+|---|---|---|---|---|---|
+| 1 | 77% (71% to 82%) | 50% | 39% | 69% | 97% |
+| 2 | 88% (82% to 93%) | 71% | 67% | 87% | 98% |
+| 3 | 94% (90% to 98%) | 89% | 85% | 96% | 100% |
+| 4 | 97% (94% to 100%) | 96% | 90% | 100% | 100% |
+| 6 | 98% (95% to 100%) | 100% | 92% | 100% | 100% |
+| 8 | 98% (95% to 100%) | 100% | 94% | 100% | 100% |
+| 11 (every other plot) | 99% (331 of 335) | 100% | 97% | 100% | 100% |
+
+One plot, 21 to 30 leaves across the season, takes the held-out plots from 58.5% to 77% (71% to 82% over the 100 draws); two plots 88%; four 97%; with every other plot in the library 331 of 335 and no day below 94%. The cost falls on the glasshouse: with the 335 field leaves in its pumpkin class the seven-way call on glasshouse leaves (test plants unseen) goes from 168 to 194 errors, and poplar called pumpkin from 41 to 50 — the pumpkin class widened to take the field leaf takes more poplar with it.
+
+**The canopy needs its own class, not a wider pumpkin class.** The 62 above-canopy spectra (12 plots, 2 to 8 spectra each, five days) under five libraries; each canopy spectrum is scored by a library that saw no spectrum from its own plot:
+
+| library | canopy spectra called pumpkin | errors on the 2 009 glasshouse leaves |
+|---|---|---|
+| glasshouse leaves only | 0 of 62 | 168 |
+| + all 335 field leaves, in the pumpkin class | 0 of 62 | 194 |
+| + the other plots' canopy spectra, in the pumpkin class | 45 of 62 | 164 |
+| + the other plots' canopy spectra and all field leaves, in the pumpkin class | 42 of 62 | — |
+| + the other plots' canopy spectra, as an eighth class | 62 of 62 (as that class) | 155 |
+
+Leaf calibration does not carry up: with all 335 field leaves in the pumpkin class the canopy is still 0 of 62 (called pepper 41, radish 20, sunflower 1). The other plots' canopy spectra in the pumpkin class bring 45 of 62, and putting the field leaves in as well takes three of those back. As an eighth class of their own, the other plots' canopy spectra bring 62 of 62 — every held-out canopy spectrum is called pumpkin canopy, none a pumpkin leaf and none another species — and the glasshouse call does not pay for it (155 errors; the extra class changes the pooled covariance the discriminant shrinks towards, the seven leaf classes are untouched). What that eighth class separates is a canopy from a leaf: there is no other species' canopy in these data, so whether a pumpkin canopy is told from a sorghum canopy is not answered here. Within the canopy, one day is odd. With the other plots' canopy spectra in the pumpkin class, days 19, 25 and 35 are at 82% to 88% (and day 28's single spectrum is found) while day 21 is at 48%; a calibration taken on day 21 brings 88% of the other days' canopy spectra, one taken on day 19, 25 or 35 brings 22% to 28% — and 5% of day 21:
+
+| calibration day | spectra added | other days | day 19 | day 21 | day 25 | day 28 | day 35 |
+|---|---|---|---|---|---|---|---|
+| 19 | 17 | 22% | 59% | 5% | 42% | 0% | 36% |
+| 21 | 21 | 88% | 88% | 48% | 92% | 100% | 82% |
+| 25 | 12 | 28% | 47% | 5% | 42% | 0% | 45% |
+| 35 | 11 | 24% | 35% | 5% | 42% | 0% | 55% |
+
+(Day 28 is one spectrum. The diagonal is the day scoring its own other plots.) Twenty-one spectra from one day span what the other 41 do not; 40 spectra from three days do not span day 21. A canopy library built from a few flights on a few days is what a survey would have, and on these data the day it was flown decides what it recognises.
+
+**What this does not show.**
+
+- Day and age are one variable here: the ten days are ten ages of one planting under one season's weather. "An early calibration carries forward" may be the young leaf spanning more of the spectral space, or the early days' conditions; the glasshouse library's own age range rules out only the third explanation, that the library lacked young leaves.
+- Calibration means adding spectra to a class and refitting. No transfer method was run (no piecewise correction, no domain adaptation, no re-weighting), so these numbers are the floor such a method should beat, not what one would do.
+- The plot draws resample which plots calibrate, with all ten days present in every draw; a calibration from one plot on one day — the cheapest a survey could do — is both tables at once and was not run.
+- 62 canopy spectra from 12 plots in one field, five days, one of them odd for a reason the data set does not record (sky, sun angle, the instrument's own field of view). The eighth class is canopy against leaf, not canopy against canopy.
+- As before, the non-targets are the six glasshouse species. None of this touches soil, shadow or an unknown plant.
 
 ## Where this stands
 

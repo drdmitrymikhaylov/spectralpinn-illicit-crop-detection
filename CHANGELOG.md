@@ -1,5 +1,37 @@
 # Changelog
 
+## 2026-12-25
+
+- The field pumpkin read day by day (`analysis/new_venue_by_date.py`,
+  imports the September script and reproduces its 196 of 335 and 0 of 62
+  exactly; `results/new_venue_by_date.json`;
+  `tests/test_new_venue_by_date.py`). The 58.5% is an average over a
+  season: the glasshouse library finds 51 of 176 field leaves in the first
+  fortnight of the record (29.0%; 6 of 71 on the first two days, most called
+  poplar) and 145 of 159 from day 19 on (91.2%). Not for want of young
+  leaves in the library (growth stages 22–61 against the field's 26–60):
+  the field leaf has NDVI 0.68–0.83 against the glasshouse pumpkin's 0.88
+  on every day, and its red edge moves from 714–718 nm in the first
+  fortnight to 706–710 nm from day 21, where the glasshouse pumpkin sits.
+  Drought (53.1% vs 63.6%) and plot (33–83%) move it far less than the day;
+  plot bootstrap of the overall rate [52.6%, 64.6%].
+- What a field calibration buys and costs. One measurement day's leaves
+  added to the pumpkin class: a day −2 calibration brings 98% of the leaves
+  from day 19 on, a day 32 calibration 34% of the first fortnight's — early
+  carries forward, late does not carry back. By plots (100 random draws per
+  k): one plot 77% (71–82%) of the held-out plots, two 88%, four 97%, every
+  other plot 331 of 335. Cost on the glasshouse seven-way call: 168 → 194
+  errors, poplar called pumpkin 41 → 50.
+- The canopy needs a class of its own. All 335 field leaves in the pumpkin
+  class leave the canopy at 0 of 62; the other plots' canopy spectra in the
+  pumpkin class bring 45 of 62 (42 with the leaves added too); as an eighth
+  class they bring 62 of 62 at 155 glasshouse errors. One canopy day is odd:
+  day 21 calibrates the other days to 88%, days 19 / 25 / 35 calibrate to
+  22–28% and reach 5% of day 21.
+- README: new section "The field pumpkin, day by day, and what a
+  calibration costs"; the September "four pumpkin leaves in ten" and "the
+  canopy needs its own calibration" qualified in place.
+
 ## 2026-11-04
 
 - The detector table's 1% false-alarm point read as a whole curve
